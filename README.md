@@ -23,8 +23,9 @@
 ---
 
 > **Project Vision & Current Focus**
-> - **Now (Milestones 1–7):** Focusing 100% on a rock-solid **Windows 10/11 → iPad** experience (USB + Wi-Fi, mirroring, extend mode, touch/keyboard, audio, and settings).
-> - **Next:** Expanding into **one unified desktop app for Windows & macOS** that connects effortlessly to **iPad or Android tablets** over the single documented [FLIK Wire Protocol](docs/PROTOCOL.md).
+> - **Now (Milestones 1–7):** Focusing 100% on a rock-solid **Windows 10/11 → iPad** wired USB experience (mirroring, extend mode, touch/keyboard, audio, and settings).
+> - **100% Offline Casting:** Internet is only needed once during initial setup (downloading tools and signing `Flik.ipa` via Sideloadly). Once installed, **all casting runs completely offline over your wired USB cable** (even with Wi-Fi and Mobile Data turned off).
+> - **Next:** Expanding into **one unified desktop app for Windows & macOS** that connects to **iPad or Android tablets** over the single documented [FLIK Wire Protocol](docs/PROTOCOL.md).
 
 ---
 
@@ -135,19 +136,22 @@ Open **PowerShell** and run:
 <details>
 <summary><b>Step 4 — Run Milestone 1 (Test Pattern over USB or Wi-Fi)</b></summary>
 
-1. Start the Windows host in PowerShell:
+1. Start the Windows host in PowerShell (defaults to **100% offline wired USB mode**):
    ```powershell
    cd pc
    python -m flik_pc.main
    ```
    Optional flags:
    ```powershell
-   # Stream at 1080p @ 60 fps, 6000 kbps:
+   # Stream at 1080p @ 60 fps, 6000 kbps (wired USB):
    python -m flik_pc.main --width 1920 --height 1080 --fps 60 --bitrate 6000
+
+   # Enable local offline Wi-Fi/hotspot listener (no internet needed):
+   python -m flik_pc.main --wifi
    ```
 2. Open **Flik** on your iPad:
-   - **USB (Recommended):** Select **USB (Cable)** and tap **Listen (USB)**. Windows detects the iPad automatically within ~2 seconds.
-   - **Wi-Fi (Backup):** Select **Wi-Fi (IP)**, type the local IP printed in PowerShell (e.g. `192.168.1.42`), and tap **Connect (Wi-Fi)**.
+   - **USB (Wired — Primary):** Keep **USB (Cable)** selected and tap **Listen (USB)**. Windows connects directly over the USB cable within ~2 seconds — **no Wi-Fi or internet required**.
+   - **Wi-Fi (Optional Offline LAN Backup):** Run with `--wifi` on PC, select **Wi-Fi (IP)** on iPad, and enter the local IP printed in PowerShell.
 3. Verify the live 60 fps moving color test pattern and green debug overlay:
    `Res: 1280x720@60 | FPS: ~60 | Bitrate: ~4.00 Mbps | Delay: <5 ms | Drop: 0`
 

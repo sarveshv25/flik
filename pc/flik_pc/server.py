@@ -173,7 +173,7 @@ class FlikServer:
 
     def __init__(
         self,
-        host: str = "0.0.0.0",
+        host: str = "127.0.0.1",
         port: int = DEFAULT_PORT,
         profile: StreamProfile | None = None,
         enable_ipad_usb: bool = True,

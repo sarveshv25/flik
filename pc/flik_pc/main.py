@@ -29,8 +29,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--host",
-        default="0.0.0.0",
-        help="Bind address (default: 0.0.0.0 for USB + same-Wi-Fi IP; use 127.0.0.1 for local-only)",
+        default="127.0.0.1",
+        help="Bind address (default: 127.0.0.1 wired/local-only; use --wifi or 0.0.0.0 for offline LAN)",
+    )
+    parser.add_argument(
+        "--wifi",
+        action="store_true",
+        help="Also listen on local Wi-Fi/hotspot interfaces (0.0.0.0) without internet",
     )
     parser.add_argument("--port", type=int, default=DEFAULT_PORT, help=f"TCP port (default: {DEFAULT_PORT})")
     parser.add_argument(
@@ -62,8 +67,9 @@ def main(argv: list[str] | None = None) -> int:
         bitrate_kbps=args.bitrate,
         encoder=args.encoder,
     )
+    bind_host = "0.0.0.0" if args.wifi else args.host
     server = FlikServer(
-        host=args.host,
+        host=bind_host,
         port=args.port,
         profile=profile,
         enable_ipad_usb=not args.no_ipad_usb,
