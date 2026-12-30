@@ -1,33 +1,66 @@
+<div align="center">
+
+<img src="assets/flik-logo.png" width="140" alt="Flik Logo" />
+
 # Flik
 
-**Flik** turns your **iPad** (and **Android** phone/tablet) into a low-latency USB or Wi-Fi monitor (mirror or second screen) for your Windows 10/11 PC.
+**Turn your iPad (and Android tablet/phone) into a low-latency USB or Wi-Fi second display for your computer.**
+
+[![Build iPad IPA](https://github.com/sarveshv25/flik/actions/workflows/build-ios.yml/badge.svg)](https://github.com/sarveshv25/flik/actions/workflows/build-ios.yml)
+![Focus](https://img.shields.io/badge/Current_Focus-Windows_%E2%86%92_iPad-0ea5e9)
+![Future](https://img.shields.io/badge/Future_Vision-Windows_%26_Mac_%E2%86%92_iPad_%26_Android-10b981)
+![Target](https://img.shields.io/badge/Target-60_FPS_%7C_%3C80ms_USB-22c55e)
+![Protocol](https://img.shields.io/badge/Protocol-FLIK_v1-6366f1)
+
+[Quick Start: Windows → iPad](#quick-start-windows--ipad) •
+[Architecture](#architecture) •
+[Roadmap](#roadmap--milestones) •
+[Troubleshooting](#-interactive-troubleshooting) •
+[Credits](#third-party-credits)
+
+</div>
 
 ---
 
-## Milestone Progress
-
-- [x] **Milestone 1:** Test pattern over USB & Wi-Fi (`iPad` + `Android` clients, hardware H.264 decoding, debug overlay)
-- [ ] **Milestone 2:** Screen mirroring (`ddagrab` Desktop Duplication)
-- [ ] **Milestone 3:** Extend mode (Virtual Display Driver second screen)
-- [ ] **Milestone 4:** Touch-as-mouse and on-screen keyboard
-- [ ] **Milestone 5:** Synced PC audio (WASAPI loopback)
-- [ ] **Milestone 6:** Wi-Fi auto-discovery, PIN pairing, and TLS
-- [ ] **Milestone 7:** Settings persistence, Windows tray app, installer & packages
+> **Project Vision & Current Focus**
+> - **Now (Milestones 1–7):** Focusing 100% on a rock-solid **Windows 10/11 → iPad** experience (USB + Wi-Fi, mirroring, extend mode, touch/keyboard, audio, and settings).
+> - **Next:** Expanding into **one unified desktop app for Windows & macOS** that connects effortlessly to **iPad or Android tablets** over the single documented [FLIK Wire Protocol](docs/PROTOCOL.md).
 
 ---
 
-## Project Structure
+## Architecture
+
+```mermaid
+flowchart LR
+    PC["Windows 10/11 PC<br/>Python + FFmpeg (H.264)"]
+    USB["USB Cable<br/>Apple usbmuxd / ADB"]
+    WIFI["Same Wi-Fi / Hotspot<br/>TCP / TLS (Future)"]
+    IPAD["iPad (Current Focus)<br/>SwiftUI + VideoToolbox"]
+    AND["Android Tablet / Phone (Later)<br/>Kotlin + MediaCodec"]
+
+    PC -->|"FLIK v1 Binary Stream"| USB
+    PC -.->|"FLIK v1 Binary Stream"| WIFI
+    USB --> IPAD
+    USB -.-> AND
+    WIFI --> IPAD
+    WIFI -.-> AND
+```
+
+<details>
+<summary><b>📁 Click to inspect Project Structure</b></summary>
 
 ```text
 flik/
+├── assets/
+│   └── flik-logo.png        # Flik application icon
 ├── .github/workflows/
 │   └── build-ios.yml        # Builds unsigned Flik.ipa on GitHub macOS runners
 ├── docs/
-│   └── PROTOCOL.md          # Shared binary wire protocol (iPad, Android, Windows)
+│   └── PROTOCOL.md          # Shared binary wire protocol (Windows, macOS, iPad, Android)
 ├── pc/
 │   ├── flik_pc/
 │   │   ├── adb.py           # Android `adb reverse` USB helper
-│   │   ├── encoder.py       # FFmpeg H.264 encoder (NVENC / QSV / AMF / libx264)
+│   │   ├── encoder.py       # FFmpeg H.264 encoder (QSV / NVENC / AMF / libx264)
 │   │   ├── h264.py          # Annex-B Access Unit splitter & SPS/PPS injector
 │   │   ├── main.py          # PC CLI entrypoint
 │   │   ├── protocol.py      # Flik binary protocol implementation
@@ -44,16 +77,19 @@ flik/
 │       ├── Video/H264Decoder.swift
 │       ├── Net/FlikClient.swift
 │       └── UI/{ContentView,VideoSurfaceView}.swift
-└── android/                 # Android Kotlin + MediaCodec app
+└── android/                 # Android Kotlin + MediaCodec app (for later expansion)
 ```
+
+</details>
 
 ---
 
-## Beginner Setup Guide: iPad + Windows 10/11 (No Mac Needed)
+## Quick Start: Windows → iPad
 
-Because Apple only lets macOS compile iPad apps, Flik includes a free **GitHub Actions** workflow that builds `Flik.ipa` in the cloud, which you install onto your iPad from Windows using **Sideloadly**.
+*Click each step below to expand the instructions.*
 
-### Step 1: Install Required Tools on Windows
+<details open>
+<summary><b>Step 1 — Install Windows prerequisites (Python, FFmpeg, Apple USB driver, Sideloadly)</b></summary>
 
 Open **PowerShell** and run:
 
@@ -61,68 +97,122 @@ Open **PowerShell** and run:
    ```powershell
    winget install Python.Python.3.12 --source winget
    ```
-2. **FFmpeg** (verify in a new PowerShell window with `ffmpeg -version`):
+2. **FFmpeg** (close & reopen PowerShell after installing, then verify with `ffmpeg -version`):
    ```powershell
    winget install Gyan.FFmpeg --source winget
    ```
-3. **Apple Devices** (installs Apple's Windows USB driver / `usbmuxd` so Windows can talk to your iPad over USB):
-   - Install **Apple Devices** from the Microsoft Store (or **iTunes** from <https://www.apple.com/itunes/> — the non-Microsoft-Store installer works great with Sideloadly).
-4. **Sideloadly** (free Windows tool to install `.ipa` files onto your iPad):
+3. **Apple Devices** (provides Apple's Windows `usbmuxd` USB service):
+   - Install **Apple Devices** from the Microsoft Store (or **iTunes** from <https://www.apple.com/itunes/>).
+4. **Sideloadly** (installs `.ipa` files onto your iPad from Windows):
    - Download & install from <https://sideloadly.io/>.
 
----
+</details>
 
-### Step 2: Build `Flik.ipa` for Free Using GitHub Actions
+<details>
+<summary><b>Step 2 — Download <code>Flik.ipa</code> from GitHub Actions (No Mac needed)</b></summary>
 
-1. Create a free account at <https://github.com> if you don't have one, and create a new repository (e.g. `flik`).
-2. Push this `flik` folder to GitHub:
-   ```powershell
-   cd C:\Users\reamo\.gemini\antigravity\scratch\flik
-   git init
-   git branch -M main
-   git add .
-   git commit -m "Milestone 1: Flik PC + iPad + Android"
-   git remote add origin https://github.com/<YOUR-USERNAME>/flik.git
-   git push -u origin main
-   ```
-3. On GitHub, open your repository → click the **Actions** tab → click **Build iPad IPA**.
-4. Wait ~2–3 minutes for the green checkmark ✅, then scroll down to **Artifacts** and download **`Flik-iPad-IPA`** (unzip it to get `Flik.ipa`).
+1. Open the [**Actions → Build iPad IPA**](https://github.com/sarveshv25/flik/actions/workflows/build-ios.yml) tab in this repository.
+2. Click the latest green workflow run (✅).
+3. Scroll down to **Artifacts** and download **`Flik-iPad-IPA`**.
+4. Unzip it to extract `Flik.ipa`.
 
----
+</details>
 
-### Step 3: Install `Flik.ipa` onto Your iPad
+<details>
+<summary><b>Step 3 — Sideload <code>Flik.ipa</code> onto your iPad</b></summary>
 
-1. Plug your iPad into your Windows PC with a USB cable and tap **Trust** on the iPad if asked.
+1. Connect your iPad to your Windows PC with a USB cable and tap **Trust** on the iPad if asked.
 2. Open **Sideloadly** on Windows:
-   - Make sure your iPad appears under **iDevice**.
-   - Drag and drop `Flik.ipa` onto the **IPA** icon.
-   - Enter your Apple ID email and click **Start** (free Apple IDs re-sign every 7 days).
-3. On your iPad, trust your developer certificate once:
+   - Confirm your iPad shows up under **iDevice**.
+   - Drag `Flik.ipa` onto the **IPA** box.
+   - Enter your Apple ID email and click **Start** *(free Apple IDs re-sign every 7 days)*.
+3. On your iPad, trust the certificate once:
    - **Settings → General → VPN & Device Management** → tap your Apple ID → **Trust**.
    - *(On iPadOS 16+, if prompted for Developer Mode: **Settings → Privacy & Security → Developer Mode → On**, then restart the iPad.)*
 
----
+</details>
 
-### Step 4: Run Milestone 1 (Test Pattern on iPad)
+<details>
+<summary><b>Step 4 — Run Milestone 1 (Test Pattern over USB or Wi-Fi)</b></summary>
 
-1. In PowerShell on Windows:
+1. Start the Windows host in PowerShell:
    ```powershell
-   cd C:\Users\reamo\.gemini\antigravity\scratch\flik\pc
+   cd pc
    python -m flik_pc.main
    ```
-   Flik starts FFmpeg at 720p @ 60 fps (`h264_qsv` / `h264_nvenc` / `h264_amf` / `libx264`), automatically watches for your iPad over USB, and prints your local Wi-Fi IP as a backup.
-
+   Optional flags:
+   ```powershell
+   # Stream at 1080p @ 60 fps, 6000 kbps:
+   python -m flik_pc.main --width 1920 --height 1080 --fps 60 --bitrate 6000
+   ```
 2. Open **Flik** on your iPad:
-   - **Over USB (Cable):** Leave **USB (Cable)** selected and tap **Listen (USB)**. Within ~2 seconds, Windows connects over USB automatically!
-   - **Over Wi-Fi (Backup):** Switch to **Wi-Fi (IP)**, enter the IP printed in PowerShell (e.g. `192.168.1.42`), tap **Connect (Wi-Fi)**, and allow Local Network access if iPadOS asks.
-   - *(If Windows Firewall pops up on first run, allow Python on Private networks.)*
-
-3. You should see the live 60 fps moving test pattern and the green debug overlay:
+   - **USB (Recommended):** Select **USB (Cable)** and tap **Listen (USB)**. Windows detects the iPad automatically within ~2 seconds.
+   - **Wi-Fi (Backup):** Select **Wi-Fi (IP)**, type the local IP printed in PowerShell (e.g. `192.168.1.42`), and tap **Connect (Wi-Fi)**.
+3. Verify the live 60 fps moving color test pattern and green debug overlay:
    `Res: 1280x720@60 | FPS: ~60 | Bitrate: ~4.00 Mbps | Delay: <5 ms | Drop: 0`
+
+</details>
 
 ---
 
-## Android Setup (When Ready)
+## 🛠 Interactive Troubleshooting
+
+<details>
+<summary><b>❓ "Apple Mobile Device Service (usbmuxd) is not running" or iPad not detected</b></summary>
+
+- Make sure **Apple Devices** (Microsoft Store) or **iTunes** is installed on Windows.
+- Unplug and replug your USB cable, unlock your iPad, and tap **Trust This Computer**.
+- Use a data-capable USB cable (some charging-only cables lack data pins).
+
+</details>
+
+<details>
+<summary><b>❓ GitHub Actions macOS build is still "Queued"</b></summary>
+
+- Free GitHub `macos-latest` runners are shared across GitHub and occasionally take 10–20 minutes in queue during peak hours.
+- Once it completes with a green ✅, **`Flik-iPad-IPA`** stays available under **Artifacts** for 30 days.
+
+</details>
+
+<details>
+<summary><b>❓ Wi-Fi mode times out or says "Connection refused"</b></summary>
+
+- Confirm your PC and iPad are on the **exact same Wi-Fi network** (or PC connected to your iPad's hotspot).
+- When Windows Defender Firewall asks to allow Python on Private networks, click **Allow**.
+- On iPad, allow **Local Network** permission if iPadOS prompts you (**Settings → Flik → Local Network**).
+
+</details>
+
+<details>
+<summary><b>❓ "Untrusted Developer" or "Developer Mode Required" on iPad</b></summary>
+
+- **Untrusted Developer:** **Settings → General → VPN & Device Management** → tap your Apple ID → **Trust**.
+- **Developer Mode (iPadOS 16+):** **Settings → Privacy & Security → Developer Mode → On**, then reboot your iPad.
+
+</details>
+
+---
+
+## Roadmap & Milestones
+
+### Phase 1: Windows → iPad (Current Focus)
+- [x] **Milestone 1:** Test pattern over USB (`usbmuxd`) & Wi-Fi backup, hardware `VideoToolbox` decoding, debug overlay
+- [ ] **Milestone 2:** Live Windows screen mirroring (`ddagrab` Desktop Duplication)
+- [ ] **Milestone 3:** Extend mode (second display via Virtual Display Driver)
+- [ ] **Milestone 4:** Touch-as-mouse (tap, drag, right-click, two-finger scroll) & on-screen keyboard
+- [ ] **Milestone 5:** Synced PC audio (WASAPI loopback) with mute & volume
+- [ ] **Milestone 6:** Wi-Fi auto-discovery, PIN pairing, and TLS encryption
+- [ ] **Milestone 7:** Persistent settings, Windows tray app + installer, and polished iPad UI
+
+### Phase 2: Unified Cross-Platform Expansion (Future)
+- [ ] **macOS Host App:** One desktop experience for both **Windows & macOS**
+- [ ] **Android Client Completion:** Bring the [Android Kotlin client](android/) to feature parity with iPad
+- [ ] **Later Extras:** Single-window casting, pinch zoom, Apple Pencil / stylus support, multi-device casting, file transfer
+
+---
+
+<details>
+<summary><b>🤖 Android Client Setup (For Phase 2 / When Ready)</b></summary>
 
 1. Install ADB & Android Studio:
    ```powershell
@@ -130,8 +220,10 @@ Open **PowerShell** and run:
    winget install Google.AndroidStudio --source winget
    ```
 2. Enable **Developer Options → USB debugging** on your Android device.
-3. Open `flik/android` in Android Studio and click **Run ▶**.
+3. Open `android/` in Android Studio and click **Run ▶**.
 4. Run `python -m flik_pc.main` on Windows and tap **Connect (USB)** in the Android app.
+
+</details>
 
 ---
 
@@ -141,3 +233,21 @@ Open **PowerShell** and run:
 cd pc
 python -m unittest discover -s tests -v
 ```
+
+---
+
+## Third-Party Credits
+
+Flik builds on top of these open-source projects, developer platforms, and community tools:
+
+| Project / Platform | Role in Flik | Link |
+| --- | --- | --- |
+| **FFmpeg** (Gyan.dev Windows build) | Video test pattern (`testsrc2`), hardware H.264 encoding (`h264_qsv`, `h264_nvenc`, `h264_amf`, `libx264`), and upcoming `ddagrab` / WASAPI capture | [ffmpeg.org](https://ffmpeg.org/) • [gyan.dev](https://www.gyan.dev/ffmpeg/builds/) |
+| **Python** | Cross-platform PC host runtime, socket server, `plistlib`, and `unittest` | [python.org](https://www.python.org/) |
+| **Apple `usbmuxd` / Apple Devices** | Windows-to-iPad USB device multiplexing over `127.0.0.1:27015` | [apple.com](https://www.apple.com/) |
+| **Apple iPadOS SDK** | `SwiftUI`, `Network.framework`, `AVFoundation` / `VideoToolbox`, and `CoreMedia` hardware decoding | [developer.apple.com](https://developer.apple.com/) |
+| **XcodeGen** | Generates `Flik.xcodeproj` from `ios/project.yml` in CI | [github.com/yonaskolb/XcodeGen](https://github.com/yonaskolb/XcodeGen) |
+| **GitHub Actions** | Cloud `macos-latest` builds producing `Flik.ipa` from Windows | [github.com/features/actions](https://github.com/features/actions) |
+| **Sideloadly** | Windows-to-iPad `.ipa` sideloading tool | [sideloadly.io](https://sideloadly.io/) |
+| **Android SDK & Platform Tools (`adb`)** | Kotlin, Jetpack/Material Components, Coroutines, `MediaCodec`, and USB `adb reverse` | [developer.android.com](https://developer.android.com/) |
+| **Virtual Display Driver (VDD)** *(planned M3)* | Open-source virtual monitor driver for Windows Extend mode | [github.com/VirtualDrivers/Virtual-Display-Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver) |
