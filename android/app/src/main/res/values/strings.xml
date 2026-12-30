@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">Flik</string>
+    <string name="connect_usb">Connect (USB)</string>
+    <string name="disconnect">Disconnect</string>
+    <string name="debug_overlay">Debug</string>
+    <string name="fullscreen">Fullscreen</string>
+    <string name="status_disconnected">Disconnected</string>
+    <string name="status_connecting">Connecting to PC over USB…</string>
+    <string name="status_connected">Connected</string>
+    <string name="guide_title">Flik — Milestone 1 (USB Test Pattern)</string>
+    <string name="guide_steps">1. Plug your Android device into your Windows PC via USB.\n2. Enable Developer Options → USB Debugging on Android.\n3. On your PC, run: python -m flik_pc.main\n4. Tap "Connect (USB)" below.</string>
+</resources>

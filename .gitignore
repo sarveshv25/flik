@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Android / Gradle
+android/.gradle/
+android/local.properties
+android/.idea/
+android/build/
+android/app/build/
+*.iml
+*.apk
+*.aab
+
+# iOS / Xcode
+ios/Flik.xcodeproj/
+ios/build/
+ios/ipa/
+ios/Flik/Info.plist
+*.ipa
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/

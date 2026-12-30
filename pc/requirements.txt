@@ -1,0 +1,6 @@
+# Milestone 1 uses Python's standard library only (Python 3.10+ required).
+# External system tools required for Milestone 1:
+#   - FFmpeg (with libx264, and optionally NVENC/QSV/AMF)
+#   - Android Platform Tools (adb) for USB "adb reverse"
+#
+# Upcoming milestones will add optional Python packages here (e.g. pystray, Pillow, soundcard).
